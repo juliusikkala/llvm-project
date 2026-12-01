@@ -1,4 +1,8 @@
 ; RUN: opt -S -passes=inline < %s | FileCheck %s
+;
+; Check that allocas inside functions that get inlined inside a parallel loop
+; get upgraded into parallel_allocas.
+
 target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -51,6 +55,10 @@ for.end:                                          ; preds = %for.cond
 }
 
 ; CHECK-LABEL: @Test
+; CHECK: entry:
+; CHECK: call token @llvm.parallel_alloca_anchor
+; CHECK: call token @llvm.parallel_alloca_anchor
+; CHECK: call token @llvm.parallel_alloca_anchor
 ; CHECK: for.body:
 ; CHECK: call ptr @llvm.parallel_alloca
 ; CHECK: call ptr @llvm.parallel_alloca
