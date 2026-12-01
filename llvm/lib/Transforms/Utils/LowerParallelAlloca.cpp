@@ -95,7 +95,7 @@ void llvm::lowerParallelAllocaAnchor(IntrinsicInst *ParallelAllocaAnchor)
     unsigned AddrSpace = ReturnType->getPointerAddressSpace();
     if (!AllocAddrSpace.has_value())
       AllocAddrSpace = AddrSpace;
-    else 
+    else if (AllocAddrSpace.value() != AddrSpace)
     {
       // Can't refer to different address spaces in same alloca, so lower this
       // one separately.
