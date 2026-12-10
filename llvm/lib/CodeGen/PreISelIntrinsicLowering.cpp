@@ -751,7 +751,7 @@ static bool expandParallelAllocas(Function &F) {
     if (!CI || CI->getCalledOperand() != &F)
       continue;
 
-    lowerParallelAllocaAnchor(CI);
+    lowerParallelAlloca(CI);
     Changed = true;
   }
   return Changed;
@@ -968,7 +968,7 @@ bool PreISelIntrinsicLowering::lowerIntrinsics(Module &M) const {
         if (auto *CondLoop = M.getFunction("llvm.cond.loop"))
           Changed |= expandCondLoop(*CondLoop);
       break;
-    case Intrinsic::parallel_alloca_anchor:
+    case Intrinsic::parallel_alloca:
       Changed |= expandParallelAllocas(F);
       break;
     }

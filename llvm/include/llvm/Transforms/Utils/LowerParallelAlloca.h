@@ -22,16 +22,10 @@ namespace llvm {
 class Value;
 class IntrinsicInst;
 
-/// Turns the give \p ParallelAlloca into a normal alloca. When possible,
-/// prefer using `lowerParallelAllocaAnchor` instead, because it allows sharing
-/// a single alloca for duplicated parallel_alloca's.
+/// Turns the give \p ParallelAlloca into a normal alloca. The alloca is sized
+/// appropriately such that a each vector lane of the vectorized parallel_alloca
+/// gets unique memory region of the specified size.
 LLVM_ABI Value* lowerParallelAlloca(IntrinsicInst *ParallelAlloca);
-
-/// Expand each parallel_alloca related to the given \p ParallelAllocaAnchor
-/// into a "privatized" alloca, where each vector lane has its own private
-/// portion of the alloca. The return type of the parallel_alloca instances
-/// define the vectorization width.
-LLVM_ABI void lowerParallelAllocaAnchor(IntrinsicInst *ParallelAllocaAnchor);
 
 } // namespace llvm
 
