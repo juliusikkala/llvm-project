@@ -751,9 +751,10 @@ static bool eraseDeadParallelAllocaAnchors(Function &F) {
     if (!CI || CI->getCalledOperand() != &F)
       continue;
 
-    if (CI->use_empty())
-        CI->eraseFromParent();
-    Changed = true;
+    if (CI->use_empty()) {
+      CI->eraseFromParent();
+      Changed = true;
+    }
   }
   return Changed;
 }
