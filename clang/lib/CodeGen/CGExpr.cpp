@@ -139,7 +139,8 @@ RawAddress CodeGenFunction::MaybeCastStackAddressSpace(RawAddress Alloca,
     // When ArraySize is nullptr, alloca is inserted at AllocaInsertPt,
     // otherwise alloca is inserted at the current insertion point of the
     // builder.
-    if (!ArraySize)
+    auto *II = dyn_cast<llvm::IntrinsicInst>(Alloca.getPointer());
+    if (!ArraySize && (!II || II->getIntrinsicID() != llvm::Intrinsic::parallel_alloca))
       Builder.SetInsertPoint(getPostAllocaInsertPoint());
     V = performAddrSpaceCast(V, Builder.getPtrTy(DestAddrSpace));
   }
