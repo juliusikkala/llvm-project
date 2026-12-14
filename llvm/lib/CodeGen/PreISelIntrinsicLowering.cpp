@@ -741,6 +741,23 @@ static bool expandLoopTrap(Function &Intr) {
   return true;
 }
 
+static bool eraseDeadParallelAllocaAnchors(Function &F) {
+  if (F.use_empty())
+    return false;
+
+  bool Changed = false;
+  for (Use &U : llvm::make_early_inc_range(F.uses())) {
+    auto *CI = dyn_cast<IntrinsicInst>(U.getUser());
+    if (!CI || CI->getCalledOperand() != &F)
+      continue;
+
+    if (CI->use_empty())
+        CI->eraseFromParent();
+    Changed = true;
+  }
+  return Changed;
+}
+
 static bool expandParallelAllocas(Function &F) {
   if (F.use_empty())
     return false;
@@ -967,6 +984,9 @@ bool PreISelIntrinsicLowering::lowerIntrinsics(Module &M) const {
       if (!TM->canLowerCondLoop())
         if (auto *CondLoop = M.getFunction("llvm.cond.loop"))
           Changed |= expandCondLoop(*CondLoop);
+      break;
+    case Intrinsic::parallel_alloca_anchor:
+      Changed |= eraseDeadParallelAllocaAnchors(F);
       break;
     case Intrinsic::parallel_alloca:
       Changed |= expandParallelAllocas(F);
